@@ -1,0 +1,55 @@
+{
+  "title": "Cold. Minimal.",
+  "question": "Three restrained directions. Pick one; no more crowded boards.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Cold Wall",
+      "kicker": "THE ROLL",
+      "lineage": "an empty white gallery wall",
+      "thesis": "One painting, one thin caption rail, almost nothing else.",
+      "palette": ["#F3F5F4", "#DDE3E1", "#1B2221", "#7A8C88"],
+      "materials": ["matte plaster", "hairline steel", "cold daylight"],
+      "viewport": "A large pale wall, one work held off-center, and an unobtrusive horizontal line of facts below it.",
+      "risk": "Needs precise spacing; any extra ornament will show immediately.",
+      "raised": [
+        { "from": "night-six-pack", "raise": "Catalog facts stay in one fixed, readable rail." },
+        { "from": "exposure-record", "raise": "The filter panel is a single translucent sheet, not a second visual system." }
+      ],
+      "html": ".impeccable/mocks/decision/cold-wall.html"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Glass Index",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "a small archive index printed on frosted glass",
+      "thesis": "The catalog reads like one quiet sheet of measured works.",
+      "palette": ["#EEF1F0", "#CDD6D4", "#171C1B", "#99AAA7"],
+      "materials": ["frosted glass", "graphite rules", "small sans"],
+      "viewport": "A narrow title, a single search line, and a strict two-column list of paintings with no cards.",
+      "risk": "The most familiar minimal gallery solution.",
+      "html": ".impeccable/mocks/decision/glass-index.html"
+    },
+    {
+      "id": "challenger-night-six-pack",
+      "kind": "challenger",
+      "catalogId": "signals-instruments-night-flight-six-pack",
+      "label": "Dark Quiet",
+      "verdict": "competitive",
+      "lineage": "a dark room with one cool light",
+      "thesis": "A near-black room keeps only the painting and a single line of light.",
+      "palette": ["#0D1110", "#E2E7E4", "#8A9C97", "#596763"],
+      "materials": ["matte charcoal", "cool edge light", "white type"],
+      "viewport": "One lit painting against a black field; the menu and facts sit in one short row at the edge.",
+      "case": "The coldest atmosphere, with fewer competing elements than any white-room direction.",
+      "risk": "Can feel severe; no warmth is available to soften a weak image.",
+      "html": ".impeccable/mocks/decision/dark-quiet.html"
+    }
+  ],
+  "reroll": false,
+  "buildPath": { "value": "code", "toggle": false },
+  "canon": false,
+  "steer": false
+}
