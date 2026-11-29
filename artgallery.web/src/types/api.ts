@@ -36,3 +36,22 @@ export interface PaintingsQuery {
   maxPrice?: number;
   order: PaintingOrder;
 }
+
+export interface CartItem {
+  id: string;
+  paintingId: string;
+  title: string;
+  price: number;
+  widthCm: number;
+  heightCm: number;
+  medium: string;
+  year: number | null;
+  categoryName: string | null;
+  thumbnailUrl: string | null;
+}
+
+export interface Cart {
+  id: string;
+  items: CartItem[];
+  subtotal: number;
+}

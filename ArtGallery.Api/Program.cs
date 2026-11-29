@@ -86,6 +86,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IPublicPaintingService, PublicPaintingService>();
+builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddDatabaseSeedData();
 builder.Services.AddOpenApi();
 

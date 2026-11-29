@@ -1,10 +1,19 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
+import { getCart } from '../api/cartApi';
 
 export function Layout() {
   const { pathname } = useLocation();
   const { session, signOut } = useAuth();
+  const queryClient = useQueryClient();
+  const cartQuery = useQuery({
+    queryKey: ['cart'],
+    queryFn: ({ signal }) => getCart(signal),
+    enabled: Boolean(session),
+  });
+  const cartCount = cartQuery.data?.items.length ?? 0;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -27,7 +36,17 @@ export function Layout() {
           {session ? (
             <>
               <span className="site-header__account">{session.fullName}</span>
-              <button className="text-button" type="button" onClick={signOut}>
+              <NavLink className="site-header__cart" to="/cart">
+                Cart <span aria-label={`${cartCount} items`}>{String(cartCount).padStart(2, '0')}</span>
+              </NavLink>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => {
+                  signOut();
+                  queryClient.removeQueries({ queryKey: ['cart'] });
+                }}
+              >
                 Sign out
               </button>
             </>

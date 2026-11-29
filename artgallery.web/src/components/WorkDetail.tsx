@@ -1,6 +1,11 @@
 import type { Painting } from '../types/api';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import { addCartItem } from '../api/cartApi';
+import { useAuth } from '../auth/AuthContext';
 import { ArtworkVisual } from './ArtworkVisual';
 import { formatDimensions, formatPrice } from '../lib/format';
+import { useState } from 'react';
 
 interface WorkDetailProps {
   painting: Painting;
@@ -8,6 +13,28 @@ interface WorkDetailProps {
 }
 
 export function WorkDetail({ painting, onClose }: WorkDetailProps) {
+  const { session } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [message, setMessage] = useState('');
+  const addMutation = useMutation({
+    mutationFn: () => addCartItem(painting.id),
+    onSuccess: (cart) => {
+      queryClient.setQueryData(['cart'], cart);
+      setMessage('Added to cart');
+    },
+    onError: () => setMessage('This painting is no longer available'),
+  });
+
+  const handleAdd = () => {
+    if (!session) {
+      navigate('/login');
+      return;
+    }
+    setMessage('');
+    addMutation.mutate();
+  };
+
   return (
     <section className="work-detail" aria-label={`Details for ${painting.title}`}>
       <button className="work-detail__close" type="button" onClick={onClose}>
@@ -26,6 +53,15 @@ export function WorkDetail({ painting, onClose }: WorkDetailProps) {
           <div><dt>Price</dt><dd>{formatPrice(painting.price)}</dd></div>
         </dl>
         <p className="work-detail__availability">Available · one original</p>
+        <button
+          className="work-detail__add text-button"
+          type="button"
+          onClick={handleAdd}
+          disabled={addMutation.isPending}
+        >
+          {addMutation.isPending ? 'Adding…' : 'Add to cart'}
+        </button>
+        {message && <p className="work-detail__message" role="status">{message}</p>}
       </div>
     </section>
   );

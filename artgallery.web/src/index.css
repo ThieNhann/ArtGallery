@@ -228,6 +228,19 @@ img {
 .site-header__actions .text-button:hover {
   color: var(--ink);
 }
+
+.site-header__cart {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.site-header__cart span {
+  color: var(--ink);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
 main {
   flex: 1;
 }
@@ -1111,6 +1124,17 @@ main {
   text-transform: uppercase;
 }
 
+.work-detail__add {
+  margin-top: 28px;
+  cursor: pointer;
+}
+
+.work-detail__message {
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
 .catalog-state {
   min-height: 400px;
   display: flex;
@@ -1139,6 +1163,147 @@ main {
 
 .catalog-state .text-button {
   margin-top: 28px;
+}
+
+.cart-page {
+  padding: clamp(50px, 7vw, 100px) var(--page-gutter) 60px;
+}
+
+.cart-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cart-heading h1 {
+  font-size: clamp(3.2rem, 8vw, 7rem);
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.cart-state {
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 26px;
+  color: var(--ink-soft);
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.7fr);
+  gap: clamp(48px, 8vw, 120px);
+  padding-top: 20px;
+}
+
+.cart-items {
+  border-top: 1px solid var(--rule);
+}
+
+.cart-items li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "image facts price"
+    "image remove remove";
+  column-gap: 24px;
+  row-gap: 14px;
+  align-items: start;
+  min-height: 150px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.cart-items img,
+.cart-items__placeholder {
+  grid-area: image;
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  background: var(--room-raised);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.cart-items__facts {
+  grid-area: facts;
+}
+
+.cart-items__facts h2 {
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.cart-items__facts p {
+  margin-top: 4px;
+  color: var(--ink-quiet);
+  font-size: 12px;
+}
+
+.cart-items li > strong {
+  grid-area: price;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-items__remove {
+  grid-area: remove;
+  justify-self: end;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink-quiet);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cart-summary {
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+}
+
+.cart-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-faint);
+  font-size: 13px;
+}
+
+.cart-summary dt {
+  color: var(--ink-quiet);
+}
+
+.cart-summary dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-summary__checkout {
+  width: 100%;
+  margin-top: 28px;
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink-quiet);
+  cursor: not-allowed;
+}
+
+.cart-summary > p {
+  margin-top: 12px;
+  color: var(--ink-quiet);
+  font-size: 11px;
 }
 
 .not-found {
@@ -1258,6 +1423,14 @@ main {
   .artist-page {
     grid-template-columns: 1fr;
     gap: 60px;
+  }
+
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-summary {
+    max-width: 520px;
   }
 
   .work-detail {
@@ -1421,6 +1594,36 @@ main {
 
   .work-detail__facts dl div {
     grid-template-columns: 100px 1fr;
+  }
+
+  .cart-heading {
+    align-items: flex-start;
+  }
+
+  .cart-items li {
+    grid-template-columns: 74px minmax(0, 1fr);
+    grid-template-areas:
+      "image facts"
+      "image price"
+      "remove remove";
+  }
+
+  .cart-items img,
+  .cart-items__placeholder {
+    width: 74px;
+    height: 74px;
+  }
+
+  .cart-items__facts h2 {
+    font-size: 18px;
+  }
+
+  .cart-items li > strong {
+    margin-top: 4px;
+  }
+
+  .cart-items__remove {
+    justify-self: start;
   }
 }
 
