@@ -16,7 +16,7 @@ partial class ArtGalleryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261124145029_AddIdentity";
+    public override string LastMigrationId => "20261130154657_AddCheckoutOrderFields";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -182,6 +182,16 @@ partial class ArtGalleryDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(32)
                     .HasColumnType("character varying(32)");
 
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("timestamp with time zone")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                b.Property<string>("PaymentMethod")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
                 b.Property<string>("PaymentStatus")
                     .IsRequired()
                     .HasMaxLength(20)
@@ -190,10 +200,20 @@ partial class ArtGalleryDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("ReservedUntil")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<uint>("RowVersion")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
                 b.Property<string>("ShippingAddress")
                     .IsRequired()
                     .HasMaxLength(1000)
                     .HasColumnType("character varying(1000)");
+
+                b.Property<decimal>("ShippingFee")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("numeric(12,2)");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -228,6 +248,11 @@ partial class ArtGalleryDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid?>("PaintingId")
                     .HasColumnType("uuid");
+
+                b.Property<string>("PaintingTitleAtPurchase")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
                 b.Property<decimal>("PriceAtPurchase")
                     .HasPrecision(12, 2)

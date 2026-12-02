@@ -12,6 +12,7 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
             table.HasCheckConstraint("CK_OrderItems_PriceAtPurchase", "\"PriceAtPurchase\" > 0"));
 
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.PaintingTitleAtPurchase).HasMaxLength(200).IsRequired();
         builder.Property(x => x.PriceAtPurchase).HasPrecision(12, 2);
         builder.HasIndex(x => new { x.OrderId, x.PaintingId }).IsUnique();
 

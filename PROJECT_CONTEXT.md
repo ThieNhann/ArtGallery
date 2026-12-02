@@ -123,8 +123,8 @@ Khi dev local: dùng container Postgres trong `docker-compose.yml`, không cần
 - `PaintingImage`: Id, PaintingId, StorageKey, ThumbUrl, MediumUrl, FullUrl, Width, Height, SortOrder.
 - `Category` / `Collection`.
 - `Cart` / `CartItem`.
-- `Order`: Id, UserId, Total, Status, PaymentStatus, ShippingAddress, thông tin liên hệ, ReservedUntil.
-- `OrderItem`: OrderId, PaintingId, PriceAtPurchase.
+- `Order`: Id, UserId, Total, ShippingFee, PaymentMethod, Status, PaymentStatus, ShippingAddress, thông tin liên hệ, CreatedAt, ReservedUntil, RowVersion.
+- `OrderItem`: OrderId, PaintingId, PaintingTitleAtPurchase, PriceAtPurchase.
 - `User`: từ Identity, role `Admin` và `Customer`.
 
 Không có bảng `Artist` dạng danh sách (chỉ một họa sĩ, thông tin nằm trong `SiteSettings`), không có `SellerId`, không có `CommissionRate`.
