@@ -2,6 +2,7 @@ using ArtGallery.Api.DTOs;
 using ArtGallery.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ArtGallery.Api.Controllers;
 

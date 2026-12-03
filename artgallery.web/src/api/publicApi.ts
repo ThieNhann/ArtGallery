@@ -20,6 +20,16 @@ export interface CatalogResult {
   source: 'live' | 'seed';
 }
 
+export interface PublicSettings {
+  flatShippingFee: number;
+  reservationMinutes: number;
+}
+
+export async function getPublicSettings(): Promise<PublicSettings> {
+  const { data } = await apiClient.get<PublicSettings>('/api/public/settings');
+  return data;
+}
+
 export async function getPaintings(
   query: PaintingsQuery,
   signal?: AbortSignal,

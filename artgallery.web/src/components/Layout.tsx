@@ -36,6 +36,9 @@ export function Layout() {
           {session ? (
             <>
               <span className="site-header__account">{session.fullName}</span>
+              {session.roles.includes('Admin') && (
+                <NavLink className="site-header__admin" to="/admin/paintings">Admin</NavLink>
+              )}
               <NavLink className="site-header__cart" to="/cart">
                 Cart <span aria-label={`${cartCount} items`}>{String(cartCount).padStart(2, '0')}</span>
               </NavLink>

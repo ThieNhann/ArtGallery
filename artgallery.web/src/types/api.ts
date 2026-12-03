@@ -55,3 +55,84 @@ export interface Cart {
   items: CartItem[];
   subtotal: number;
 }
+
+export type PaymentMethod = 'BankTransfer' | 'CashOnDelivery';
+export type OrderStatus =
+  | 'Pending'
+  | 'Paid'
+  | 'Processing'
+  | 'Shipped'
+  | 'Completed'
+  | 'Cancelled'
+  | 'Refunded';
+export type PaymentStatus = 'Unpaid' | 'Paid' | 'Failed' | 'Refunded';
+
+export interface CreateOrderInput {
+  shippingAddress: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  paymentMethod: PaymentMethod;
+}
+
+export interface OrderItem {
+  paintingId: string | null;
+  paintingTitle: string;
+  priceAtPurchase: number;
+}
+
+export interface Order {
+  id: string;
+  subtotal: number;
+  shippingFee: number;
+  total: number;
+  paymentMethod: PaymentMethod;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  shippingAddress: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  createdAt: string;
+  reservedUntil: string | null;
+  bankAccountInfo: string | null;
+  items: OrderItem[];
+}
+
+export type PaintingStatus = 'Available' | 'Reserved' | 'Sold' | 'Hidden';
+
+export interface AdminPainting {
+  id: string;
+  title: string;
+  description: string | null;
+  price: number;
+  widthCm: number;
+  heightCm: number;
+  medium: string;
+  year: number | null;
+  isFramed: boolean;
+  status: PaintingStatus;
+  categoryId: string | null;
+  categoryName: string | null;
+  imageUrl: string | null;
+}
+
+export interface AdminPaintingInput {
+  title: string;
+  description: string | null;
+  price: number;
+  widthCm: number;
+  heightCm: number;
+  medium: string;
+  year: number | null;
+  isFramed: boolean;
+  status: PaintingStatus;
+  categoryId: string | null;
+  imageUrl: string | null;
+}
+
+export interface AdminCategory {
+  id: string;
+  name: string;
+  slug: string;
+}

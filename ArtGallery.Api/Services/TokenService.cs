@@ -14,6 +14,7 @@ public sealed class TokenService(IOptions<JwtSettings> options) : ITokenService
     public AuthResponse CreateToken(ApplicationUser user, IEnumerable<string> roles)
     {
         var settings = options.Value;
+        var roleList = roles.ToArray();
         var email = user.Email ?? throw new InvalidOperationException("Cannot create a token for a user without an email.");
         var now = DateTimeOffset.UtcNow;
         var expiresAt = now.AddMinutes(settings.AccessTokenLifetimeMinutes);
@@ -24,7 +25,7 @@ public sealed class TokenService(IOptions<JwtSettings> options) : ITokenService
             new(ClaimTypes.Name, user.FullName),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
-        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+        claims.AddRange(roleList.Select(role => new Claim(ClaimTypes.Role, role)));
 
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.Secret));
         var token = new JwtSecurityToken(
@@ -41,6 +42,7 @@ public sealed class TokenService(IOptions<JwtSettings> options) : ITokenService
             expiresAt,
             user.Id,
             email,
-            user.FullName);
+            user.FullName,
+            roleList);
     }
 }

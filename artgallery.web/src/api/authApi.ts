@@ -10,7 +10,9 @@ function isAuthSession(value: unknown): value is AuthSession {
     typeof session.expiresAtUtc === 'string' &&
     typeof session.userId === 'string' &&
     typeof session.email === 'string' &&
-    typeof session.fullName === 'string'
+    typeof session.fullName === 'string' &&
+    Array.isArray(session.roles) &&
+    session.roles.every((role) => typeof role === 'string')
   );
 }
 

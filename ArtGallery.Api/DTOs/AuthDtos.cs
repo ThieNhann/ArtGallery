@@ -32,4 +32,5 @@ public sealed record AuthResponse(
     DateTimeOffset ExpiresAtUtc,
     string UserId,
     string Email,
-    string FullName);
+    string FullName,
+    IReadOnlyList<string> Roles);

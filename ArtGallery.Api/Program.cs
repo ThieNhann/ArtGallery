@@ -88,6 +88,7 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IPublicPaintingService, PublicPaintingService>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IAdminPaintingService, AdminPaintingService>();
 builder.Services.AddDatabaseSeedData();
 builder.Services.AddHostedService<OrderReservationCleanupService>();
 builder.Services.AddOpenApi();

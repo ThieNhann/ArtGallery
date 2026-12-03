@@ -5,6 +5,7 @@ export interface AuthSession {
   userId: string;
   email: string;
   fullName: string;
+  roles: string[];
 }
 
 export interface LoginInput {

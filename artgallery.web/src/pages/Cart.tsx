@@ -98,10 +98,9 @@ export function Cart() {
               <div><dt>Subtotal</dt><dd>{formatPrice(cart.subtotal)}</dd></div>
               <div><dt>Shipping</dt><dd>Calculated at checkout</dd></div>
             </dl>
-            <button className="cart-summary__checkout" type="button" disabled>
-              Checkout unavailable
-            </button>
-            <p>Checkout is not available in this build.</p>
+            <Link className="cart-summary__checkout" to="/checkout">
+              Continue to checkout
+            </Link>
           </aside>
         </div>
       )}

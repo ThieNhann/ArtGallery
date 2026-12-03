@@ -7,6 +7,8 @@ import { NotFound } from './pages/NotFound';
 import { Register } from './pages/Register';
 import { Works } from './pages/Works';
 import { Cart } from './pages/Cart';
+import { Checkout } from './pages/Checkout';
+import { AdminPaintings } from './pages/AdminPaintings';
 
 export default function App() {
   return (
@@ -18,6 +20,8 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="cart" element={<Cart />} />
+        <Route path="checkout" element={<Checkout />} />
+        <Route path="admin/paintings" element={<AdminPaintings />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
