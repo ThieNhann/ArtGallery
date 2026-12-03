@@ -10,6 +10,17 @@ export interface Painting {
   isFramed: boolean;
   categoryName: string | null;
   thumbnailUrl: string | null;
+  images?: PaintingImage[];
+}
+
+export interface PaintingImage {
+  id: string;
+  thumbUrl: string;
+  mediumUrl: string;
+  fullUrl: string;
+  width: number;
+  height: number;
+  sortOrder: number;
 }
 
 export interface PaintingsResponse {
@@ -115,6 +126,7 @@ export interface AdminPainting {
   categoryId: string | null;
   categoryName: string | null;
   imageUrl: string | null;
+  images: PaintingImage[];
 }
 
 export interface AdminPaintingInput {
@@ -128,7 +140,6 @@ export interface AdminPaintingInput {
   isFramed: boolean;
   status: PaintingStatus;
   categoryId: string | null;
-  imageUrl: string | null;
 }
 
 export interface AdminCategory {

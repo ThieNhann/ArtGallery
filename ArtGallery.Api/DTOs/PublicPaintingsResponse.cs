@@ -20,4 +20,5 @@ public sealed record PublicPaintingResponse(
     int? Year,
     bool IsFramed,
     string? CategoryName,
-    string? ThumbnailUrl);
+    string? ThumbnailUrl,
+    IReadOnlyList<PaintingImageResponse> Images);

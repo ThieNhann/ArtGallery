@@ -29,10 +29,6 @@ public sealed record AdminPaintingRequest
     public bool IsFramed { get; init; }
     public PaintingStatus Status { get; init; } = PaintingStatus.Available;
     public Guid? CategoryId { get; init; }
-
-    [StringLength(2048)]
-    [Url]
-    public string? ImageUrl { get; init; }
 }
 
 public sealed record AdminPaintingResponse(
@@ -48,6 +44,18 @@ public sealed record AdminPaintingResponse(
     PaintingStatus Status,
     Guid? CategoryId,
     string? CategoryName,
-    string? ImageUrl);
+    string? ImageUrl,
+    IReadOnlyList<PaintingImageResponse> Images);
 
 public sealed record AdminCategoryResponse(Guid Id, string Name, string Slug);
+
+public sealed record PaintingImageResponse(
+    Guid Id,
+    string ThumbUrl,
+    string MediumUrl,
+    string FullUrl,
+    int Width,
+    int Height,
+    int SortOrder);
+
+public sealed record PaintingImageOrderRequest(IReadOnlyList<Guid> ImageIds);

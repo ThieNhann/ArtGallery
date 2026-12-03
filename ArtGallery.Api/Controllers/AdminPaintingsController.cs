@@ -69,10 +69,97 @@ public sealed class AdminPaintingsController(IAdminPaintingService paintingServi
         }
     }
 
+    [HttpPost("{id:guid}/images")]
+    [RequestSizeLimit(82_000_000)]
+    [ProducesResponseType<IReadOnlyList<PaintingImageResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IReadOnlyList<PaintingImageResponse>>> UploadImages(
+        Guid id,
+        [FromForm] List<IFormFile> files,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var images = await paintingService.UploadImagesAsync(id, files, cancellationToken);
+            return images is null ? NotFound() : Ok(images);
+        }
+        catch (InvalidDataException exception)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid image upload",
+                Detail = exception.Message,
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
+        catch (ImageStorageException exception)
+        {
+            return ImageStorageProblem(exception);
+        }
+    }
+
+    [HttpDelete("{id:guid}/images/{imageId:guid}")]
+    public async Task<IActionResult> DeleteImage(Guid id, Guid imageId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var deleted = await paintingService.DeleteImageAsync(id, imageId, cancellationToken);
+            return deleted ? NoContent() : NotFound();
+        }
+        catch (ImageStorageException exception)
+        {
+            return ImageStorageProblem(exception);
+        }
+    }
+
+    [HttpPut("{id:guid}/images/order")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ReorderImages(
+        Guid id,
+        PaintingImageOrderRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (request.ImageIds is null)
+            {
+                throw new InvalidDataException("Provide the ordered list of image IDs.");
+            }
+
+            var reordered = await paintingService.ReorderImagesAsync(id, request.ImageIds, cancellationToken);
+            return reordered ? NoContent() : NotFound();
+        }
+        catch (InvalidDataException exception)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Invalid image order",
+                Detail = exception.Message,
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
+    }
+
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var deleted = await paintingService.DeleteAsync(id, cancellationToken);
-        return deleted ? NoContent() : NotFound();
+        try
+        {
+            var deleted = await paintingService.DeleteAsync(id, cancellationToken);
+            return deleted ? NoContent() : NotFound();
+        }
+        catch (ImageStorageException exception)
+        {
+            return ImageStorageProblem(exception);
+        }
     }
+
+    private ObjectResult ImageStorageProblem(ImageStorageException exception) =>
+        StatusCode(StatusCodes.Status502BadGateway, new ProblemDetails
+        {
+            Title = "Image storage operation failed",
+            Detail = exception.Message,
+            Status = StatusCodes.Status502BadGateway
+        });
 }

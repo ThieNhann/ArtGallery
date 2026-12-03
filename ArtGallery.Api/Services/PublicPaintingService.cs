@@ -79,7 +79,18 @@ public sealed class PublicPaintingService(ArtGalleryDbContext dbContext) : IPubl
                 painting.Images
                     .OrderBy(image => image.SortOrder)
                     .Select(image => image.ThumbUrl)
-                    .FirstOrDefault()))
+                    .FirstOrDefault(),
+                painting.Images
+                    .OrderBy(image => image.SortOrder)
+                    .Select(image => new PaintingImageResponse(
+                        image.Id,
+                        image.ThumbUrl,
+                        image.MediumUrl,
+                        image.FullUrl,
+                        image.Width,
+                        image.Height,
+                        image.SortOrder))
+                    .ToArray()))
             .ToListAsync(cancellationToken);
 
         return new PublicPaintingsResponse(

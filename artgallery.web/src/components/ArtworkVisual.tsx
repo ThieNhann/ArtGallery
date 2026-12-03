@@ -5,20 +5,23 @@ interface ArtworkVisualProps {
   painting: Painting;
   detail?: boolean;
   className?: string;
+  imageUrl?: string | null;
 }
 
 export function ArtworkVisual({
   painting,
   detail = false,
   className = '',
+  imageUrl,
 }: ArtworkVisualProps) {
   const palette = coldPalette(painting.id);
+  const photoUrl = imageUrl ?? painting.thumbnailUrl;
 
-  if (painting.thumbnailUrl) {
+  if (photoUrl) {
     return (
       <div className={`artwork-visual artwork-visual--photo ${className}`}>
         <img
-          src={painting.thumbnailUrl}
+          src={photoUrl}
           alt={`${painting.title}, ${painting.medium}`}
           loading={detail ? 'eager' : 'lazy'}
         />

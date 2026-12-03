@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, NavLink } from 'react-router-dom';
 import {
   createAdminPainting,
   deleteAdminPainting,
+  deleteAdminPaintingImage,
   getAdminCategories,
   getAdminPaintings,
+  reorderAdminPaintingImages,
+  uploadAdminPaintingImages,
   updateAdminPainting,
 } from '../api/adminPaintingApi';
 import { useAuth } from '../auth/AuthContext';
@@ -24,14 +27,19 @@ const emptyPainting: AdminPaintingInput = {
   isFramed: false,
   status: 'Available',
   categoryId: null,
-  imageUrl: '',
 };
+
+const maxImages = 8;
+const maxImageSize = 10 * 1024 * 1024;
 
 export function AdminPaintings() {
   const { session } = useAuth();
   const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<AdminPaintingInput>(emptyPainting);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const paintingsQuery = useQuery({
@@ -46,17 +54,43 @@ export function AdminPaintings() {
   });
 
   const saveMutation = useMutation({
-    mutationFn: async (input: AdminPaintingInput) =>
-      editingId ? updateAdminPainting(editingId, input) : createAdminPainting(input),
+    mutationFn: async ({ input, files }: { input: AdminPaintingInput; files: File[] }) => {
+      const painting = editingId
+        ? await updateAdminPainting(editingId, input)
+        : await createAdminPainting(input);
+      setEditingId(painting.id);
+      if (files.length > 0) await uploadAdminPaintingImages(painting.id, files);
+      return painting;
+    },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['admin-paintings'] });
       resetForm();
     },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin-paintings'] }),
   });
   const deleteMutation = useMutation({
     mutationFn: deleteAdminPainting,
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['admin-paintings'] }),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin-paintings'] }),
+    onError: (caught) => setError(apiErrorMessage(caught, 'The painting could not be deleted.')),
   });
+  const deleteImageMutation = useMutation({
+    mutationFn: ({ paintingId, imageId }: { paintingId: string; imageId: string }) =>
+      deleteAdminPaintingImage(paintingId, imageId),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin-paintings'] }),
+    onError: (caught) => setError(apiErrorMessage(caught, 'The image could not be deleted.')),
+  });
+  const reorderImagesMutation = useMutation({
+    mutationFn: ({ paintingId, imageIds }: { paintingId: string; imageIds: string[] }) =>
+      reorderAdminPaintingImages(paintingId, imageIds),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['admin-paintings'] }),
+    onError: (caught) => setError(apiErrorMessage(caught, 'The image order could not be saved.')),
+  });
+  const editingPainting = paintingsQuery.data?.find((painting) => painting.id === editingId);
+
+  useEffect(() => {
+    const urls = selectedFiles.map((file) => URL.createObjectURL(file));
+    setPreviews(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [selectedFiles]);
 
   if (!session) return <Navigate to="/login" replace />;
   if (!session.roles.includes('Admin')) return <Navigate to="/" replace />;
@@ -64,6 +98,8 @@ export function AdminPaintings() {
   function resetForm() {
     setEditingId(null);
     setForm(emptyPainting);
+    setSelectedFiles([]);
+    if (fileInputRef.current) fileInputRef.current.value = '';
     setError(null);
   }
 
@@ -80,8 +116,9 @@ export function AdminPaintings() {
       isFramed: painting.isFramed,
       status: painting.status,
       categoryId: painting.categoryId,
-      imageUrl: painting.imageUrl,
     });
+    setSelectedFiles([]);
+    if (fileInputRef.current) fileInputRef.current.value = '';
     setError(null);
   }
 
@@ -90,15 +127,43 @@ export function AdminPaintings() {
     setError(null);
     try {
       await saveMutation.mutateAsync({
-        ...form,
-        title: form.title.trim(),
-        description: form.description?.trim() || null,
-        medium: form.medium.trim(),
-        imageUrl: form.imageUrl?.trim() || null,
+        input: {
+          ...form,
+          title: form.title.trim(),
+          description: form.description?.trim() || null,
+          medium: form.medium.trim(),
+        },
+        files: selectedFiles,
       });
     } catch (caught) {
       setError(apiErrorMessage(caught, 'The painting could not be saved.'));
     }
+  }
+
+  function handleImageSelection(files: FileList | null) {
+    if (!files) return;
+    const nextFiles = Array.from(files);
+    if (nextFiles.some((file) => file.size > maxImageSize)) {
+      setError('Each image must be smaller than 10 MB.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+    if (nextFiles.length + (editingPainting?.images.length ?? 0) > maxImages) {
+      setError(`A painting can have up to ${maxImages} images.`);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+    setSelectedFiles(nextFiles);
+    setError(null);
+  }
+
+  function moveImage(imageIds: string[], index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= imageIds.length || !editingId) return;
+    const nextOrder = [...imageIds];
+    [nextOrder[index], nextOrder[target]] = [nextOrder[target], nextOrder[index]];
+    reorderImagesMutation.mutate({ paintingId: editingId, imageIds: nextOrder });
+    setError(null);
   }
 
   return (
@@ -143,7 +208,62 @@ export function AdminPaintings() {
               </select>
             </label>
           </div>
-          <label><span>Image URL</span><input type="url" maxLength={2048} value={form.imageUrl ?? ''} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} /></label>
+          <label className="admin-image-upload">
+            <span>Painting photos</span>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              onChange={(event) => handleImageSelection(event.target.files)}
+            />
+            <small>JPEG, PNG, or WebP · up to 10 MB each · maximum 8 photos</small>
+          </label>
+          {selectedFiles.length > 0 && (
+            <div className="admin-image-previews" aria-label="Selected photo previews">
+              {selectedFiles.map((file, index) => (
+                <figure key={`${file.name}-${file.lastModified}`}>
+                  <img src={previews[index]} alt={`Selected photo ${index + 1}`} />
+                  <figcaption>{file.name}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+          {editingId && (editingPainting?.images.length ?? 0) > 0 && (
+            <section className="admin-image-list" aria-label="Uploaded painting photos">
+              <h3>Uploaded photos</h3>
+              {editingPainting?.images.map((image, index, images) => (
+                <div className="admin-image-list__item" key={image.id}>
+                  <img src={image.thumbUrl} alt={`${form.title} photo ${index + 1}`} />
+                  <span>{index === 0 ? 'Cover photo' : `Photo ${index + 1}`}</span>
+                  <div>
+                    <button
+                      type="button"
+                      aria-label={`Move photo ${index + 1} up`}
+                      disabled={index === 0 || reorderImagesMutation.isPending}
+                      onClick={() => moveImage(images.map((entry) => entry.id), index, -1)}
+                    >Up</button>
+                    <button
+                      type="button"
+                      aria-label={`Move photo ${index + 1} down`}
+                      disabled={index === images.length - 1 || reorderImagesMutation.isPending}
+                      onClick={() => moveImage(images.map((entry) => entry.id), index, 1)}
+                    >Down</button>
+                    <button
+                      type="button"
+                      aria-label={`Delete photo ${index + 1}`}
+                      disabled={deleteImageMutation.isPending}
+                      onClick={() => {
+                        if (editingId && window.confirm('Delete this painting photo?')) {
+                          deleteImageMutation.mutate({ paintingId: editingId, imageId: image.id });
+                        }
+                      }}
+                    >Remove</button>
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
           <label className="admin-form__check"><input type="checkbox" checked={form.isFramed} onChange={(event) => setForm({ ...form, isFramed: event.target.checked })} /><span>Framed</span></label>
           {error && <p className="admin-form__error" role="alert">{error}</p>}
           <button className="admin-form__submit" type="submit" disabled={saveMutation.isPending}>
@@ -172,7 +292,7 @@ export function AdminPaintings() {
                       <div className="admin-list__actions">
                         <button type="button" onClick={() => editPainting(painting)}>Edit</button>
                         <button type="button" onClick={() => {
-                          if (window.confirm(`Delete "${painting.title}"?`)) deleteMutation.mutate(painting.id);
+                          if (window.confirm(`Delete "${painting.title}" and its stored photos?`)) deleteMutation.mutate(painting.id);
                         }}>Delete</button>
                       </div>
                     </td>
