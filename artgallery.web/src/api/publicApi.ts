@@ -21,6 +21,14 @@ export interface CatalogResult {
 }
 
 export interface PublicSettings {
+  shopName: string;
+  artistName: string;
+  artistBio: string | null;
+  artistPhotoUrl: string | null;
+  logoUrl: string | null;
+  primaryColor: string | null;
+  contactEmail: string | null;
+  returnPolicy: string | null;
   flatShippingFee: number;
   reservationMinutes: number;
 }

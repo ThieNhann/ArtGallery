@@ -9,6 +9,7 @@ import { Works } from './pages/Works';
 import { Cart } from './pages/Cart';
 import { Checkout } from './pages/Checkout';
 import { AdminPaintings } from './pages/AdminPaintings';
+import { AdminSettings } from './pages/AdminSettings';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="cart" element={<Cart />} />
         <Route path="checkout" element={<Checkout />} />
         <Route path="admin/paintings" element={<AdminPaintings />} />
+        <Route path="admin/settings" element={<AdminSettings />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

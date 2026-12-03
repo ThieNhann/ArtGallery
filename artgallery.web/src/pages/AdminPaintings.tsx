@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, NavLink } from 'react-router-dom';
 import {
   createAdminPainting,
   deleteAdminPainting,
@@ -107,6 +107,10 @@ export function AdminPaintings() {
         <h1>Painting inventory</h1>
         <span>{paintingsQuery.data?.length ?? 0} works</span>
       </header>
+      <nav className="admin-section-nav" aria-label="Admin sections">
+        <NavLink to="/admin/paintings">Paintings</NavLink>
+        <NavLink to="/admin/settings">Settings</NavLink>
+      </nav>
 
       <div className="admin-layout">
         <form className="admin-form" onSubmit={handleSubmit}>

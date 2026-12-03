@@ -136,3 +136,19 @@ export interface AdminCategory {
   name: string;
   slug: string;
 }
+
+export interface AdminSiteSettings {
+  shopName: string;
+  artistName: string;
+  artistBio: string | null;
+  artistPhotoUrl: string | null;
+  logoUrl: string | null;
+  primaryColor: string | null;
+  contactEmail: string | null;
+  bankAccountInfo: string | null;
+  returnPolicy: string | null;
+  flatShippingFee: number;
+  reservationMinutes: number;
+}
+
+export type UpdateSiteSettingsInput = AdminSiteSettings;

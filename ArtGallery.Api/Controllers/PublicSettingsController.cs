@@ -1,4 +1,5 @@
 using ArtGallery.Api.Data;
+using ArtGallery.Api.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,9 @@ namespace ArtGallery.Api.Controllers;
 public sealed class PublicSettingsController(ArtGalleryDbContext dbContext) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> Get(CancellationToken cancellationToken)
+    [ProducesResponseType<PublicSiteSettingsResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PublicSiteSettingsResponse>> Get(CancellationToken cancellationToken)
     {
         var settings = await dbContext.SiteSettings
             .AsNoTracking()
@@ -21,10 +24,16 @@ public sealed class PublicSettingsController(ArtGalleryDbContext dbContext) : Co
             return NotFound();
         }
 
-        return Ok(new
-        {
+        return Ok(new PublicSiteSettingsResponse(
+            settings.ShopName,
+            settings.ArtistName,
+            settings.ArtistBio,
+            settings.ArtistPhotoUrl,
+            settings.LogoUrl,
+            settings.PrimaryColor,
+            settings.ContactEmail,
+            settings.ReturnPolicy,
             settings.FlatShippingFee,
-            settings.ReservationMinutes
-        });
+            settings.ReservationMinutes));
     }
 }

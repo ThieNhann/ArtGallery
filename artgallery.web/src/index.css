@@ -74,7 +74,8 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -151,6 +152,19 @@ img {
   justify-self: start;
   font-size: 12px;
   letter-spacing: 0.2em;
+}
+
+.site-header__brand:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--gallery-primary, var(--cool-light));
+  text-underline-offset: 6px;
+}
+
+.site-header__logo {
+  width: auto;
+  max-width: 150px;
+  max-height: 36px;
+  object-fit: contain;
 }
 
 .site-header__nav {
@@ -1001,6 +1015,14 @@ main {
   letter-spacing: -0.015em;
 }
 
+.artist-intro__portrait {
+  width: min(100%, 240px);
+  max-height: 300px;
+  margin-top: 30px;
+  object-fit: cover;
+  object-position: center;
+}
+
 .artist-notes {
   border-top: 1px solid var(--rule);
 }
@@ -1475,6 +1497,110 @@ main {
   cursor: wait;
 }
 
+.admin-settings-form {
+  max-width: 900px;
+  display: grid;
+  gap: 30px;
+  padding-top: 30px;
+}
+
+.admin-settings .admin-heading h1 {
+  font-size: 3rem;
+  letter-spacing: -0.03em;
+}
+
+.admin-settings-form fieldset:disabled {
+  opacity: 0.65;
+}
+
+.admin-settings-form fieldset {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 22px 0 30px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.admin-settings-form legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-settings-form label {
+  display: grid;
+  gap: 7px;
+}
+
+.admin-settings-form label > span {
+  color: var(--ink-quiet);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-settings-form input,
+.admin-settings-form textarea {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+
+.admin-settings-form input {
+  height: 44px;
+}
+
+.admin-settings-form textarea {
+  min-height: 88px;
+  padding: 10px 0;
+  resize: vertical;
+}
+
+.admin-settings-form input:focus,
+.admin-settings-form textarea:focus {
+  border-color: var(--focus);
+}
+
+.admin-settings-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.admin-settings-form__hint,
+.admin-settings-form small {
+  color: var(--ink-quiet);
+  font-size: 12px;
+}
+
+.admin-settings-form__color {
+  max-width: 240px;
+}
+
+.admin-settings-form__saved {
+  color: #acd0b8;
+  font-size: 13px;
+}
+
+.admin-settings-form .admin-form__submit {
+  width: min(100%, 280px);
+}
+
+.artist-state {
+  min-height: 55vh;
+  display: grid;
+  place-content: center;
+  gap: 20px;
+  color: var(--ink-soft);
+}
+
 .checkout-error,
 .admin-form__error {
   color: #e7a39c;
@@ -1591,6 +1717,27 @@ main {
 
 .admin-layout {
   grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.5fr);
+}
+
+.admin-section-nav {
+  display: flex;
+  gap: 24px;
+  padding: 18px 0 0;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.admin-section-nav a {
+  padding: 0 0 10px;
+  border-bottom: 1px solid transparent;
+  color: var(--ink-quiet);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.admin-section-nav a.active {
+  border-color: var(--gallery-primary, var(--cool-light));
+  color: var(--ink);
 }
 
 .admin-form {
@@ -2064,6 +2211,14 @@ main {
 
   .admin-form__grid {
     grid-template-columns: 1fr;
+  }
+
+  .admin-settings-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-settings .admin-heading h1 {
+    font-size: 2.4rem;
   }
 
   .admin-list {
